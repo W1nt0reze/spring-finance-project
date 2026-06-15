@@ -242,7 +242,7 @@ async function refreshLists() {
     localStorage.setItem("financeGroups", JSON.stringify(groups));
     localStorage.setItem("financeCategories", JSON.stringify(categories));
     renderLists(groups, categories);
-    await refreshTransactions(groups);
+    await refreshTransactions();
 }
 
 function renderLists(groups, categories) {
@@ -259,9 +259,13 @@ function showCachedLists() {
     renderLists(groups, categories);
 }
 
-async function refreshTransactions(groups) {
-    const transactions = await request(`${FINANCE_URL}/api/transactions/visible-report`, {headers: bearerHeaders()});
-    storeTransactions(transactions);
+async function refreshTransactions() {
+    try {
+        const transactions = await request(`${FINANCE_URL}/api/transactions/visible-report`, {headers: bearerHeaders()});
+        storeTransactions(transactions);
+    } catch (error) {
+        // Keep the last cached operations if the finance service is temporarily unavailable.
+    }
 }
 
 function reportParams(form) {

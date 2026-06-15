@@ -74,11 +74,13 @@ public class TransactionService {
     }
 
     public List<TransactionResponse> visibleReportTransactions(Long requesterId, ReportFilter filter) {
-        List<Transaction> transactions = new java.util.ArrayList<>(
-                transactionRepository.reportDataForUsers(null, filter.fromDate(), filter.toDate(), List.of(requesterId)));
+        java.util.Map<Long, Transaction> transactions = new java.util.LinkedHashMap<>();
+        transactionRepository.reportDataForUsers(null, filter.fromDate(), filter.toDate(), List.of(requesterId))
+                .forEach(transaction -> transactions.put(transaction.getId(), transaction));
         groupService.groupIdsForUser(requesterId).forEach(groupId ->
-                transactions.addAll(transactionRepository.reportDataForGroup(groupId, filter.fromDate(), filter.toDate())));
-        return transactions.stream()
+                transactionRepository.reportDataForGroup(groupId, filter.fromDate(), filter.toDate())
+                        .forEach(transaction -> transactions.put(transaction.getId(), transaction)));
+        return transactions.values().stream()
                 .map(this::toResponse)
                 .toList();
     }

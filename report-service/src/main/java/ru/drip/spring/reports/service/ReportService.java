@@ -54,9 +54,14 @@ public class ReportService {
                 .body(TransactionItem[].class);
         List<TransactionItem> transactions = items == null ? List.of() : Arrays.asList(items);
         if (filter.groupId() == null) {
-            return transactions.stream().filter(item -> item.groupId() == null).toList();
+            transactions = transactions.stream().filter(item -> item.groupId() == null).toList();
+        } else {
+            transactions = transactions.stream().filter(item -> filter.groupId().equals(item.groupId())).toList();
         }
-        return transactions.stream().filter(item -> filter.groupId().equals(item.groupId())).toList();
+        if (filter.userIds() != null && !filter.userIds().isEmpty()) {
+            transactions = transactions.stream().filter(item -> filter.userIds().contains(item.userId())).toList();
+        }
+        return transactions;
     }
 
     private List<ReportGroupItem> groupByCategory(List<TransactionItem> transactions) {
