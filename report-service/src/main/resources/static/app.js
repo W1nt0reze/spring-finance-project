@@ -260,22 +260,8 @@ function showCachedLists() {
 }
 
 async function refreshTransactions(groups) {
-    const filters = [new URLSearchParams({size: "1000"})];
-    groups.forEach(group => filters.push(new URLSearchParams({groupId: group.id, size: "1000"})));
-
-    const responses = await Promise.allSettled(filters.map(params =>
-            request(`${FINANCE_URL}/api/transactions?${params}`, {headers: bearerHeaders()})));
-
-    const transactions = [];
-    responses.forEach(response => {
-        if (response.status === "fulfilled" && response.value && response.value.content) {
-            transactions.push(...response.value.content);
-        }
-    });
-
-    if (transactions.length > 0 || responses.some(response => response.status === "fulfilled")) {
-        storeTransactions(transactions);
-    }
+    const transactions = await request(`${FINANCE_URL}/api/transactions/visible-report`, {headers: bearerHeaders()});
+    storeTransactions(transactions);
 }
 
 function reportParams(form) {

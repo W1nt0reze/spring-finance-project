@@ -1,6 +1,7 @@
 package ru.drip.spring.reports.service;
 
 import java.math.BigDecimal;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -41,19 +42,21 @@ public class ReportService {
     }
 
     private List<TransactionItem> loadTransactions(String authorization, ReportFilter filter) {
-        TransactionPage page = financeRestClient.get()
+        TransactionItem[] items = financeRestClient.get()
                 .uri(uri -> {
-                    uri.path("/api/transactions")
+                    uri.path("/api/transactions/visible-report")
                             .queryParamIfPresent("fromDate", java.util.Optional.ofNullable(filter.fromDate()))
-                            .queryParamIfPresent("toDate", java.util.Optional.ofNullable(filter.toDate()))
-                            .queryParamIfPresent("groupId", java.util.Optional.ofNullable(filter.groupId()))
-                            .queryParam("size", 1000);
+                            .queryParamIfPresent("toDate", java.util.Optional.ofNullable(filter.toDate()));
                     return uri.build();
                 })
                 .header(HttpHeaders.AUTHORIZATION, authorization)
                 .retrieve()
-                .body(TransactionPage.class);
-        return page == null || page.content() == null ? List.of() : page.content();
+                .body(TransactionItem[].class);
+        List<TransactionItem> transactions = items == null ? List.of() : Arrays.asList(items);
+        if (filter.groupId() == null) {
+            return transactions.stream().filter(item -> item.groupId() == null).toList();
+        }
+        return transactions.stream().filter(item -> filter.groupId().equals(item.groupId())).toList();
     }
 
     private List<ReportGroupItem> groupByCategory(List<TransactionItem> transactions) {
@@ -111,6 +114,4 @@ public class ReportService {
     private record MoneySummary(BigDecimal income, BigDecimal expense, BigDecimal balance) {
     }
 
-    private record TransactionPage(List<TransactionItem> content) {
-    }
 }

@@ -73,6 +73,16 @@ public class TransactionService {
                 .toList();
     }
 
+    public List<TransactionResponse> visibleReportTransactions(Long requesterId, ReportFilter filter) {
+        List<Transaction> transactions = new java.util.ArrayList<>(
+                transactionRepository.reportDataForUsers(null, filter.fromDate(), filter.toDate(), List.of(requesterId)));
+        groupService.groupIdsForUser(requesterId).forEach(groupId ->
+                transactions.addAll(transactionRepository.reportDataForGroup(groupId, filter.fromDate(), filter.toDate())));
+        return transactions.stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
     private List<Transaction> loadTransactionsForReport(Long requesterId, ReportFilter filter, boolean userIdsEmpty) {
         if (filter.groupId() != null && userIdsEmpty) {
             return transactionRepository.reportDataForGroup(filter.groupId(), filter.fromDate(), filter.toDate());

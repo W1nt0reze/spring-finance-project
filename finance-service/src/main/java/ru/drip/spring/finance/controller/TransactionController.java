@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import ru.drip.spring.finance.dto.TransactionFilter;
 import ru.drip.spring.finance.dto.TransactionRequest;
 import ru.drip.spring.finance.dto.TransactionResponse;
+import ru.drip.spring.finance.dto.ReportFilter;
 import ru.drip.spring.finance.security.AppPrincipal;
 import ru.drip.spring.finance.service.TransactionService;
 
@@ -40,6 +41,12 @@ public class TransactionController {
     public Page<TransactionResponse> list(@AuthenticationPrincipal AppPrincipal principal,
                                           TransactionFilter filter, Pageable pageable) {
         return transactionService.list(principal.userId(), filter, pageable);
+    }
+
+    @GetMapping("/visible-report")
+    public java.util.List<TransactionResponse> visibleReport(@AuthenticationPrincipal AppPrincipal principal,
+                                                             @Valid ReportFilter filter) {
+        return transactionService.visibleReportTransactions(principal.userId(), filter);
     }
 
     @GetMapping("/{id}")
