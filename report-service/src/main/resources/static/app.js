@@ -223,16 +223,30 @@ document.querySelector("#exportCsv").addEventListener("click", async () => {
         if (!lastReport) {
             await buildCurrentReport();
         }
-        const blob = new Blob([reportCsv(lastReport)], {type: "text/csv;charset=utf-8"});
-        const link = document.createElement("a");
-        link.href = URL.createObjectURL(blob);
-        link.download = "finance-report.csv";
-        link.click();
-        URL.revokeObjectURL(link.href);
+        let blob = null;
+        try {
+            const response = await fetch(`${REPORT_URL}/api/reports/export?${currentReportFilter}`, {
+                headers: bearerHeaders()
+            });
+            if (response.ok) {
+                blob = await response.blob();
+            }
+        } catch (error) {
+            // If the report service is busy, download the report already shown on the page.
+        }
+        downloadBlob(blob || new Blob([reportCsv(lastReport)], {type: "text/csv;charset=utf-8"}), "finance-report.csv");
     } catch (error) {
         notify(error.message);
     }
 });
+
+function downloadBlob(blob, fileName) {
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = fileName;
+    link.click();
+    URL.revokeObjectURL(link.href);
+}
 
 async function refreshLists() {
     const [groups, categories] = await Promise.all([
@@ -296,7 +310,15 @@ async function buildCurrentReport() {
     const form = document.querySelector("#reportForm");
     validateReportForm(form);
     currentReportFilter = reportParams(form);
-    lastReport = buildReportFromTransactions(reportTransactions(form), form);
+    try {
+        lastReport = await request(`${REPORT_URL}/api/reports/summary?${currentReportFilter}`, {
+            headers: bearerHeaders()
+        });
+        storeTransactions(lastReport.transactions || []);
+    } catch (error) {
+        await refreshTransactions();
+        lastReport = buildReportFromTransactions(reportTransactions(form), form);
+    }
     renderReport(lastReport);
 }
 
