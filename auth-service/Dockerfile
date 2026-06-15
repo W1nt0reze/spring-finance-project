@@ -1,0 +1,14 @@
+# syntax=docker/dockerfile:1.7
+FROM maven:3.9.9-eclipse-temurin-17 AS build
+WORKDIR /workspace
+COPY pom.xml .
+COPY auth-service/pom.xml auth-service/pom.xml
+COPY finance-service/pom.xml finance-service/pom.xml
+COPY report-service/pom.xml report-service/pom.xml
+COPY auth-service/src auth-service/src
+RUN --mount=type=cache,id=maven-cache,target=/root/.m2 mvn -pl auth-service -am package -DskipTests
+
+FROM eclipse-temurin:17-jre
+WORKDIR /app
+COPY --from=build /workspace/auth-service/target/auth-service-0.0.1-SNAPSHOT.jar app.jar
+ENTRYPOINT ["java", "-jar", "app.jar"]

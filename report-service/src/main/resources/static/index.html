@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Семейные финансы</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+    <div>
+        <p class="eyebrow">Учет финансов</p>
+        <h1>Семейные финансы</h1>
+    </div>
+    <nav>
+        <a id="authDocs" href="http://localhost:8081/swagger-ui.html">Авторизация API</a>
+        <a id="financeDocs" href="http://localhost:8082/swagger-ui.html">Финансы API</a>
+        <a id="reportDocs" href="http://localhost:8083/swagger-ui.html">Отчеты API</a>
+    </nav>
+</header>
+
+<main class="layout">
+    <section class="panel auth-panel">
+        <div class="panel-heading">
+            <h2>Доступ</h2>
+            <div class="state-row">
+                <span id="tokenState" class="state">токена нет</span>
+                <span id="currentUserState" class="state muted-state">пользователь не выбран</span>
+            </div>
+        </div>
+        <div class="grid two">
+            <form id="registerForm" class="stack">
+                <h3>Регистрация</h3>
+                <input name="email" type="email" placeholder="Почта" required>
+                <input name="password" type="password" placeholder="Пароль" minlength="6" required>
+                <input name="firstName" placeholder="Имя" required>
+                <input name="lastName" placeholder="Фамилия" required>
+                <button type="submit">Создать пользователя</button>
+            </form>
+            <form id="loginForm" class="stack">
+                <h3>Вход</h3>
+                <input name="email" type="email" placeholder="Почта" required>
+                <input name="password" type="password" placeholder="Пароль" required>
+                <button type="submit">Войти</button>
+                <button type="button" class="secondary" id="clearToken">Очистить токен</button>
+            </form>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-heading">
+            <h2>Финансы</h2>
+            <button type="button" class="secondary" id="refreshLists">Обновить списки</button>
+        </div>
+        <div class="grid three">
+            <form id="groupForm" class="stack">
+                <h3>Группа</h3>
+                <input name="name" placeholder="Название семьи или группы" required>
+                <button type="submit">Создать группу</button>
+            </form>
+            <form id="categoryForm" class="stack">
+                <h3>Категория</h3>
+                <input name="name" placeholder="Название категории" required>
+                <select name="type">
+                    <option value="EXPENSE">Расход</option>
+                    <option value="INCOME">Доход</option>
+                </select>
+                <select name="groupId" id="categoryGroupSelect">
+                    <option value="">Личная категория</option>
+                </select>
+                <button type="submit">Создать категорию</button>
+            </form>
+            <form id="transactionForm" class="stack">
+                <h3>Операция</h3>
+                <input name="amount" type="number" min="0.01" step="0.01" placeholder="Сумма" required>
+                <select name="type">
+                    <option value="EXPENSE">Расход</option>
+                    <option value="INCOME">Доход</option>
+                </select>
+                <input name="date" type="date" required>
+                <select name="categoryId" id="transactionCategorySelect" required>
+                    <option value="">Сначала создайте категорию</option>
+                </select>
+                <input name="groupId" id="transactionGroupInput" type="hidden">
+                <select id="transactionGroupSelect" disabled>
+                    <option value="">Личная операция</option>
+                </select>
+                <input name="description" placeholder="Описание">
+                <button type="submit">Добавить операцию</button>
+            </form>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-heading">
+            <h2>Отчет</h2>
+            <button type="button" class="secondary" id="exportCsv">Скачать CSV</button>
+        </div>
+        <form id="reportForm" class="report-form">
+            <input name="fromDate" type="date">
+            <input name="toDate" type="date">
+            <select name="groupId" id="reportGroupSelect">
+                <option value="">Личный отчет</option>
+            </select>
+            <input id="reportScopeHint" value="Все операции выбранного отчета" disabled>
+            <button type="submit">Собрать отчет</button>
+        </form>
+        <div class="summary">
+            <div><span>Доходы</span><strong id="income">0</strong></div>
+            <div><span>Расходы</span><strong id="expense">0</strong></div>
+            <div><span>Баланс</span><strong id="balance">0</strong></div>
+        </div>
+        <pre id="reportOutput">{}</pre>
+    </section>
+
+    <section class="panel data-panel">
+        <div>
+            <h2>Группы</h2>
+            <pre id="groupsOutput">[]</pre>
+        </div>
+        <div>
+            <h2>Категории</h2>
+            <pre id="categoriesOutput">[]</pre>
+        </div>
+    </section>
+</main>
+
+<div id="toast" class="toast" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>
